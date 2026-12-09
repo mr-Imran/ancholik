@@ -14,3 +14,6 @@ models/*
 # Misc
 .env
 .ipynb_checkpoints/
+
+# Model archives
+*.zip
