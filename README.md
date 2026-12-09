@@ -94,6 +94,13 @@ BanglaT5 fine-tuned for 8 epochs on all 14 dialects (48,599 pairs), with the dia
 
 By dataset, model chrF is 68.3 on BhashaRup, 43.8 on Dwadash and 37.4 on BanglaRegionalTextCorpus. The last two have looser, noisier reference translations.
 
+## Licence
+
+- **Code:** MIT, see `LICENSE`.
+- **`web/normalizer.js`:** CC BY-NC-SA 4.0, because it is generated from the tables of [csebuetnlp/normalizer](https://github.com/csebuetnlp/normalizer), which carries that licence.
+- **Model:** CC BY-NC-SA 4.0 (non-commercial), because BanglaT5 and the Dwadash dataset both are. It is not in this repo.
+- **Datasets:** each under its own licence, listed in the table above. They are downloaded, not redistributed here.
+
 ## Layout
 
 ```
