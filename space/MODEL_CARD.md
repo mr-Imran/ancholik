@@ -26,8 +26,6 @@ Translates শুদ্ধ (standard) Bangla into আঞ্চলিক (regiona
 আমার বাবা বাজারে গিয়েছেন      →  মোর বাপ বাজারত গেইছে
 ```
 
-Try it in the browser: [__SPACE_REPO__](https://huggingface.co/spaces/__SPACE_REPO__)
-
 ## How to use
 
 ```
