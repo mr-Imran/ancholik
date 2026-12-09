@@ -1,0 +1,7 @@
+# Training and inference. Install PyTorch separately for your GPU: https://pytorch.org/get-started/locally/
+torch
+transformers>=5
+sentencepiece
+protobuf>=7.36.1
+sacrebleu
+normalizer @ git+https://github.com/csebuetnlp/normalizer
