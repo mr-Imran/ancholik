@@ -55,6 +55,10 @@ Put the trained model in `models/banglat5-ancholik/`, then:
 
 It also reads one sentence per line from standard input. After the install, nothing is fetched from the network. Tested on Windows 10, Python 3.14, torch 2.11.0+cu128, RTX 5060; it falls back to the CPU when there is no GPU.
 
+### Web UI
+
+Double-click `run.bat`, or run `.venv\Scripts\python src\app.py`. It loads the model once and opens http://127.0.0.1:7860/ in your browser. The page is served only to this computer and needs no extra packages. Text longer than one sentence is split at `।`, `?` and `!` and translated sentence by sentence.
+
 ## Training and results
 
 ```

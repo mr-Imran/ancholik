@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ancholik · শুদ্ধ → আঞ্চলিক</title>
+<style>
+  :root {
+    --bg: #f6f4ef; --panel: #ffffff; --ink: #1d2420; --muted: #6b746e; --line: #e2ded4;
+    --accent: #0f6b4f; --accent-ink: #ffffff; --accent-soft: #e3f1ea; --danger: #a8321f;
+    --shadow: 0 1px 2px rgba(20, 30, 25, .06), 0 8px 24px rgba(20, 30, 25, .06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121614; --panel: #1b211e; --ink: #e9ede9; --muted: #98a39c; --line: #2c3530;
+      --accent: #4fc79b; --accent-ink: #0c1a14; --accent-soft: #1f3229; --danger: #f08a76;
+      --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Noto Sans Bengali", "Hind Siliguri", "Nirmala UI", "Vrinda", system-ui, sans-serif;
+    line-height: 1.5;
+  }
+  main { max-width: 1040px; margin: 0 auto; padding: 32px 20px 48px; }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+  h1 { font-size: 26px; margin: 0; letter-spacing: -.01em; }
+  h1 span { color: var(--muted); font-weight: 400; font-size: 17px; margin-left: 10px; }
+  .status { font-size: 13px; color: var(--muted); font-family: system-ui, sans-serif; }
+  .status b { color: var(--accent); font-weight: 600; }
+
+  .panes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 760px) { .panes { grid-template-columns: 1fr; } }
+  .pane { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); display: flex; flex-direction: column; min-height: 300px; }
+  .pane-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); min-height: 52px; }
+  .pane-head label, .pane-head .title { font-weight: 600; font-size: 15px; }
+  .pane-head small { color: var(--muted); font-weight: 400; font-family: system-ui, sans-serif; font-size: 12px; margin-left: 6px; }
+  textarea, .output {
+    flex: 1; width: 100%; border: 0; background: transparent; color: inherit; font: inherit;
+    font-size: 20px; line-height: 1.65; padding: 16px; resize: none; outline: none; min-height: 210px;
+  }
+  .output { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .output.empty { color: var(--muted); }
+  .output.error { color: var(--danger); font-size: 15px; font-family: system-ui, sans-serif; }
+  .pane-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-top: 1px solid var(--line); font-family: system-ui, sans-serif; font-size: 13px; color: var(--muted); min-height: 56px; }
+  .over { color: var(--danger); }
+
+  button, select { font: inherit; font-family: system-ui, "Nirmala UI", sans-serif; font-size: 14px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); padding: 7px 12px; cursor: pointer; }
+  button:hover:not(:disabled), select:hover { border-color: var(--accent); }
+  button:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button:disabled { opacity: .5; cursor: default; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; padding: 8px 18px; }
+  button.primary kbd { font: inherit; font-weight: 400; opacity: .75; margin-left: 8px; font-size: 12px; }
+  button.ghost { border-color: transparent; color: var(--muted); padding: 6px 8px; }
+
+  .examples { margin-top: 22px; }
+  .examples h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 10px; font-family: system-ui, sans-serif; text-transform: uppercase; letter-spacing: .06em; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { background: var(--accent-soft); border-color: transparent; font-family: inherit; font-size: 15px; border-radius: 999px; padding: 6px 14px; }
+  .note { margin-top: 26px; font-size: 13px; color: var(--muted); font-family: system-ui, sans-serif; max-width: 70ch; }
+  .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; vertical-align: -2px; margin-right: 8px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2s; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>ancholik <span>শুদ্ধ → আঞ্চলিক</span></h1>
+    <div class="status" id="status">Connecting…</div>
+  </header>
+
+  <div class="panes">
+    <section class="pane">
+      <div class="pane-head">
+        <label for="input">শুদ্ধ বাংলা <small>Standard Bangla</small></label>
+        <button class="ghost" id="clear" type="button" title="Clear the text">Clear</button>
+      </div>
+      <textarea id="input" lang="bn" spellcheck="false" autofocus placeholder="এখানে শুদ্ধ বাংলায় লিখুন…"></textarea>
+      <div class="pane-foot">
+        <span id="count">0 / 5000</span>
+        <button class="primary" id="go" type="button">Translate<kbd>Ctrl+Enter</kbd></button>
+      </div>
+    </section>
+
+    <section class="pane">
+      <div class="pane-head">
+        <span class="title">আঞ্চলিক <small>Dialect</small></span>
+        <select id="dialect" aria-label="Dialect"></select>
+      </div>
+      <div class="output empty" id="output" lang="bn" aria-live="polite">অনুবাদ এখানে দেখা যাবে।</div>
+      <div class="pane-foot">
+        <span id="timing"></span>
+        <button id="copy" type="button" disabled>Copy</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="examples">
+    <h2>Try an example</h2>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <p class="note" id="note"></p>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const input = $("input"), output = $("output"), go = $("go"), copy = $("copy"), dialect = $("dialect");
+const EXAMPLES = ["আমি ভাত খাব", "তুমি কোথায় যাচ্ছ?", "আমার বাবা বাজারে গিয়েছেন", "আজকে আমার মন ভালো নেই", "তোমার নাম কী?", "আগামীকাল আমাদের স্কুল বন্ধ থাকবে"];
+let maxChars = 5000, target = "rangpur", busy = false, lastResult = "";
+
+function showOutput(text, kind) {           // kind: "", "empty" or "error"
+  output.textContent = text;
+  output.className = "output" + (kind ? " " + kind : "");
+  lastResult = kind ? "" : text;
+  copy.disabled = !lastResult;
+}
+
+function refresh() {
+  const n = input.value.length;
+  $("count").textContent = `${n} / ${maxChars}`;
+  $("count").className = n > maxChars ? "over" : "";
+  go.disabled = busy || !input.value.trim() || n > maxChars;
+}
+
+async function translate() {
+  if (go.disabled) return;
+  busy = true; refresh();
+  go.innerHTML = '<span class="spinner"></span>Translating';
+  $("timing").textContent = "";
+  const started = performance.now();
+  try {
+    const res = await fetch("/api/translate", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({text: input.value, dialect: dialect.value}),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || `Server error ${res.status}`);
+    showOutput(data.translation, "");
+    $("timing").textContent = `${((performance.now() - started) / 1000).toFixed(1)} s`;
+  } catch (e) {
+    const offline = e instanceof TypeError;
+    showOutput(offline ? "Could not reach the translator. Is app.py still running?" : e.message, "error");
+  } finally {
+    busy = false;
+    go.innerHTML = "Translate<kbd>Ctrl+Enter</kbd>";
+    refresh();
+  }
+}
+
+function updateNote() {
+  $("note").textContent = dialect.value === target
+    ? "Runs fully on this computer. The model is a first version: it handles everyday sentences best, and dialect spelling varies, so check important text with a native speaker."
+    : "This dialect was included in training but its quality has not been measured. Treat the output as a rough guess.";
+}
+
+input.addEventListener("input", refresh);
+input.addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); translate(); } });
+go.addEventListener("click", translate);
+dialect.addEventListener("change", () => { updateNote(); if (input.value.trim()) translate(); });
+$("clear").addEventListener("click", () => { input.value = ""; showOutput("অনুবাদ এখানে দেখা যাবে।", "empty"); $("timing").textContent = ""; refresh(); input.focus(); });
+copy.addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(lastResult); copy.textContent = "Copied"; }
+  catch { copy.textContent = "Copy failed"; }
+  setTimeout(() => copy.textContent = "Copy", 1400);
+});
+
+for (const text of EXAMPLES) {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "chip"; b.lang = "bn"; b.textContent = text;
+  b.addEventListener("click", () => { input.value = text; refresh(); translate(); });
+  $("chips").appendChild(b);
+}
+
+(async () => {
+  try {
+    const info = await (await fetch("/api/info")).json();
+    maxChars = info.max_chars; target = info.target;
+    const names = Object.keys(info.dialects).sort((a, b) => (a !== target) - (b !== target) || a.localeCompare(b));
+    for (const name of names) {
+      const o = document.createElement("option");
+      const label = `${info.dialects[name]} · ${name[0].toUpperCase()}${name.slice(1)}`;
+      o.value = name; o.textContent = name === target ? label : `${label} (untested)`;
+      dialect.appendChild(o);
+    }
+    $("status").innerHTML = `Offline · running on <b>${info.device === "cuda" ? "GPU" : "CPU"}</b>`;
+  } catch {
+    $("status").textContent = "Translator not reachable";
+  }
+  updateNote(); refresh();
+})();
+</script>
+</body>
+</html>
