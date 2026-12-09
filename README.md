@@ -59,6 +59,19 @@ It also reads one sentence per line from standard input. After the install, noth
 
 Double-click `run.bat`, or run `.venv\Scripts\python src\app.py`. It loads the model once and opens http://127.0.0.1:7860/ in your browser. The page is served only to this computer and needs no extra packages. Text longer than one sentence is split at `।`, `?` and `!` and translated sentence by sentence.
 
+### Hosted demo
+
+`space/` holds what is needed to run the same UI as a free Hugging Face Space (Docker, CPU): a Dockerfile, the Space and model cards, and a deploy script.
+
+```
+.venv\Scripts\hf auth login
+.venv\Scripts\python space\deploy.py
+```
+
+This uploads the model to `<you>/banglat5-ancholik` and the app to the Space `<you>/ancholik`. There the app runs with `--public`: it listens on all addresses, limits text to 1,000 characters and each visitor to 20 requests a minute. On two CPU threads a sentence takes about a second.
+
+The model is released under CC BY-NC-SA 4.0, because BanglaT5 and Dwadash both are.
+
 ## Training and results
 
 ```

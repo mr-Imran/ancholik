@@ -1,0 +1,80 @@
+---
+language:
+  - bn
+license: cc-by-nc-sa-4.0
+base_model: csebuetnlp/banglat5
+pipeline_tag: translation
+library_name: transformers
+tags:
+  - bangla
+  - bengali
+  - dialect
+  - rangpuri
+  - text2text-generation
+metrics:
+  - chrf
+  - bleu
+---
+
+# banglat5-ancholik
+
+Translates শুদ্ধ (standard) Bangla into আঞ্চলিক (regional) Bangla dialects. It is [BanglaT5](https://huggingface.co/csebuetnlp/banglat5) fine-tuned on sentence pairs, with the dialect named in a prefix on the input. It was tuned and measured for **Rangpur (রংপুরী)**.
+
+```
+আমি ভাত খাব                  →  মুই ভাত খাইম
+তুমি কোথায় যাচ্ছ?             →  তুই কোটে যাইস
+আমার বাবা বাজারে গিয়েছেন      →  মোর বাপ বাজারত গেইছে
+```
+
+Try it in the browser: [__SPACE_REPO__](https://huggingface.co/spaces/__SPACE_REPO__)
+
+## How to use
+
+```
+pip install torch transformers sentencepiece "protobuf>=7.36.1" git+https://github.com/csebuetnlp/normalizer
+```
+
+```python
+from normalizer import normalize
+from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
+
+name = "__MODEL_REPO__"
+tok = AutoTokenizer.from_pretrained(name)
+model = AutoModelForSeq2SeqLM.from_pretrained(name)
+
+text = "রংপুর: " + normalize("আমি ভাত খাব")
+ids = model.generate(**tok(text, return_tensors="pt"), max_length=96, num_beams=4)
+print(tok.decode(ids[0], skip_special_tokens=True))   # মুই ভাত খাইম
+```
+
+The input must be one sentence, passed through the csebuetnlp `normalizer`, and start with the dialect's Bangla name and a colon. The prefixes are listed in `ancholik.json`.
+
+## Results
+
+Scores on 533 held-out Rangpur test pairs. No test source sentence appears in training in any dialect.
+
+| | chrF | BLEU | Exact match |
+|---|---|---|---|
+| Copy the input unchanged | 41.3 | 10.2 | 0.8% |
+| This model | 54.0 | 22.7 | 5.1% |
+
+By dataset, chrF is 68.3 on BhashaRup, 43.8 on Dwadash and 37.4 on BanglaRegionalTextCorpus. The last two have looser, noisier reference translations.
+
+## Limitations
+
+- Only Rangpur was measured. The other 13 dialects (Barishal, Chittagong, Jashore, Khulna, Kishoreganj, Mymensingh, Narail, Narsingdi, Noakhali, Pabna, Rajshahi, Sylhet, Tangail) were in the training data but are untested.
+- It was trained on short everyday sentences, up to 96 tokens. Split longer text into sentences first.
+- Dialect spelling is not standardised, and the output has not been reviewed by native Rangpuri speakers.
+
+## Training
+
+8 epochs on 48,599 pairs across 14 dialects, batch size 32, learning rate 3e-4, label smoothing 0.1, on one T4 GPU (about 2 h 10 min). The best epoch was picked by chrF on the Rangpur validation set (55.7).
+
+## Credits and licence
+
+- Base model: [BanglaT5](https://huggingface.co/csebuetnlp/banglat5), BUET CSE NLP Group, CC BY-NC-SA 4.0
+- [BhashaRup](https://data.mendeley.com/datasets/5h5vkhm9n5/2), CC BY 4.0
+- [Dwadash](https://data.mendeley.com/datasets/v9cf66fk2t/4), CC BY-NC-SA 4.0
+- [BanglaRegionalTextCorpus](https://data.mendeley.com/datasets/92r62h4k5k/4), CC BY 4.0
+
+Because the base model and Dwadash are non-commercial and share-alike, this model is released under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/): non-commercial use only, with credit, and derivatives under the same licence.

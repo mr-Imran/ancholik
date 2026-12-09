@@ -59,6 +59,8 @@
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chip { background: var(--accent-soft); border-color: transparent; font-family: inherit; font-size: 15px; border-radius: 999px; padding: 6px 14px; }
   .note { margin-top: 26px; font-size: 13px; color: var(--muted); font-family: system-ui, sans-serif; max-width: 70ch; }
+  footer { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); font-family: system-ui, sans-serif; max-width: 80ch; }
+  footer a { color: inherit; }
   .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; vertical-align: -2px; margin-right: 8px; }
   @keyframes spin { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2s; } }
@@ -103,13 +105,21 @@
   </div>
 
   <p class="note" id="note"></p>
+
+  <footer>
+    Fine-tuned from <a href="https://huggingface.co/csebuetnlp/banglat5" target="_blank" rel="noopener">BanglaT5</a> (BUET CSE NLP Group)
+    on the <a href="https://data.mendeley.com/datasets/5h5vkhm9n5/2" target="_blank" rel="noopener">BhashaRup</a>,
+    <a href="https://data.mendeley.com/datasets/v9cf66fk2t/4" target="_blank" rel="noopener">Dwadash</a> and
+    <a href="https://data.mendeley.com/datasets/92r62h4k5k/4" target="_blank" rel="noopener">BanglaRegionalTextCorpus</a> datasets.
+    Model licence: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, non-commercial use only.
+  </footer>
 </main>
 
 <script>
 const $ = id => document.getElementById(id);
 const input = $("input"), output = $("output"), go = $("go"), copy = $("copy"), dialect = $("dialect");
 const EXAMPLES = ["আমি ভাত খাব", "তুমি কোথায় যাচ্ছ?", "আমার বাবা বাজারে গিয়েছেন", "আজকে আমার মন ভালো নেই", "তোমার নাম কী?", "আগামীকাল আমাদের স্কুল বন্ধ থাকবে"];
-let maxChars = 5000, target = "rangpur", busy = false, lastResult = "";
+let maxChars = 5000, target = "rangpur", busy = false, lastResult = "", isPublic = false;
 
 function showOutput(text, kind) {           // kind: "", "empty" or "error"
   output.textContent = text;
@@ -142,7 +152,7 @@ async function translate() {
     $("timing").textContent = `${((performance.now() - started) / 1000).toFixed(1)} s`;
   } catch (e) {
     const offline = e instanceof TypeError;
-    showOutput(offline ? "Could not reach the translator. Is app.py still running?" : e.message, "error");
+    showOutput(offline ? (isPublic ? "Could not reach the translator. Please try again." : "Could not reach the translator. Is app.py still running?") : e.message, "error");
   } finally {
     busy = false;
     go.innerHTML = "Translate<kbd>Ctrl+Enter</kbd>";
@@ -152,7 +162,7 @@ async function translate() {
 
 function updateNote() {
   $("note").textContent = dialect.value === target
-    ? "Runs fully on this computer. The model is a first version: it handles everyday sentences best, and dialect spelling varies, so check important text with a native speaker."
+    ? (isPublic ? "Free demo on a shared CPU, so it can be slow. Your text is sent to the server to be translated and is not saved. " : "Runs fully on this computer. ") + "The model is a first version: it handles everyday sentences best, and dialect spelling varies, so check important text with a native speaker."
     : "This dialect was included in training but its quality has not been measured. Treat the output as a rough guess.";
 }
 
@@ -177,7 +187,7 @@ for (const text of EXAMPLES) {
 (async () => {
   try {
     const info = await (await fetch("/api/info")).json();
-    maxChars = info.max_chars; target = info.target;
+    maxChars = info.max_chars; target = info.target; isPublic = !!info.public;
     const names = Object.keys(info.dialects).sort((a, b) => (a !== target) - (b !== target) || a.localeCompare(b));
     for (const name of names) {
       const o = document.createElement("option");
@@ -185,7 +195,7 @@ for (const text of EXAMPLES) {
       o.value = name; o.textContent = name === target ? label : `${label} (untested)`;
       dialect.appendChild(o);
     }
-    $("status").innerHTML = `Offline · running on <b>${info.device === "cuda" ? "GPU" : "CPU"}</b>`;
+    $("status").innerHTML = `${isPublic ? "Free demo" : "Offline"} · running on <b>${info.device === "cuda" ? "GPU" : "CPU"}</b>`;
   } catch {
     $("status").textContent = "Translator not reachable";
   }
