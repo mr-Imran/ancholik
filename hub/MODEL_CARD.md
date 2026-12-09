@@ -26,11 +26,15 @@ Translates শুদ্ধ (standard) Bangla into আঞ্চলিক (regiona
 আমার বাবা বাজারে গিয়েছেন      →  মোর বাপ বাজারত গেইছে
 ```
 
+Try it in the browser: [__SPACE_REPO__](https://huggingface.co/spaces/__SPACE_REPO__)
+
 ## How to use
 
 ```
-pip install torch transformers sentencepiece "protobuf>=7.36.1" git+https://github.com/csebuetnlp/normalizer
+pip install torch "transformers>=5" sentencepiece "protobuf>=7.36.1" git+https://github.com/csebuetnlp/normalizer
 ```
+
+Use transformers 5 or newer. Version 4 loads the weights without an error but ties the output layer to the embeddings, which this checkpoint does not do, and produces nonsense.
 
 ```python
 from normalizer import normalize
@@ -57,6 +61,10 @@ Scores on 533 held-out Rangpur test pairs. No test source sentence appears in tr
 | This model | 54.0 | 22.7 | 5.1% |
 
 By dataset, chrF is 68.3 on BhashaRup, 43.8 on Dwadash and 37.4 on BanglaRegionalTextCorpus. The last two have looser, noisier reference translations.
+
+### In the browser
+
+The `onnx/` folder holds an 8-bit version (265 MB) for [transformers.js](https://huggingface.co/docs/transformers.js), which is what the demo runs. With greedy decoding it scores chrF 53.0, BLEU 20.8 on the same test set, against 54.0 and 22.7 for the full model with beam search. Load it with `dtype: "q8"`.
 
 ## Limitations
 

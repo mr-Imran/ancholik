@@ -59,16 +59,20 @@ It also reads one sentence per line from standard input. After the install, noth
 
 Double-click `run.bat`, or run `.venv\Scripts\python src\app.py`. It loads the model once and opens http://127.0.0.1:7860/ in your browser. The page is served only to this computer and needs no extra packages. Text longer than one sentence is split at `।`, `?` and `!` and translated sentence by sentence.
 
-### Hosted demo
+### Online demo
 
-`space/` holds what is needed to run the same UI as a free Hugging Face Space (Docker, CPU): a Dockerfile, the Space and model cards, and a deploy script.
+Live at https://huggingface.co/spaces/mrimranbd/ancholik, with the model at https://huggingface.co/mrimranbd/banglat5-ancholik.
+
+The demo is a static page (`web/`) that runs an 8-bit ONNX copy of the model in the visitor's browser with transformers.js, so it needs no server. The first visit downloads about 265 MB; after that the browser keeps it. On the test set this version scores chrF 53.0 and BLEU 20.8, against 54.0 and 22.7 for the full model.
 
 ```
+python hub/export_onnx.py          # see the notes at the top of the file
+python hub/build_normalizer.py     # JavaScript port of the text normalizer
 .venv\Scripts\hf auth login
-.venv\Scripts\python space\deploy.py
+.venv\Scripts\python hub\deploy.py
 ```
 
-This uploads the model to `<you>/banglat5-ancholik` and the app to the Space `<you>/ancholik`. There the app runs with `--public`: it listens on all addresses, limits text to 1,000 characters and each visitor to 20 requests a minute. On two CPU threads a sentence takes about a second.
+`src/app.py --public` is a server version of the same UI, with rate limits, for hosts that can run Python.
 
 The model is released under CC BY-NC-SA 4.0, because BanglaT5 and Dwadash both are.
 
@@ -96,5 +100,7 @@ By dataset, model chrF is 68.3 on BhashaRup, 43.8 on Dwadash and 37.4 on BanglaR
 data/raw/        downloaded datasets (not committed)
 data/processed/  merged and split pairs (not committed)
 src/             code
+web/             browser demo (static page)
+hub/             model card, Space card, export and deploy scripts
 models/          trained checkpoints (not committed)
 ```

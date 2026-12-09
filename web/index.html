@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ancholik · শুদ্ধ → আঞ্চলিক</title>
+<style>
+  :root {
+    --bg: #f6f4ef; --panel: #ffffff; --ink: #1d2420; --muted: #6b746e; --line: #e2ded4;
+    --accent: #0f6b4f; --accent-ink: #ffffff; --accent-soft: #e3f1ea; --danger: #a8321f;
+    --shadow: 0 1px 2px rgba(20, 30, 25, .06), 0 8px 24px rgba(20, 30, 25, .06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121614; --panel: #1b211e; --ink: #e9ede9; --muted: #98a39c; --line: #2c3530;
+      --accent: #4fc79b; --accent-ink: #0c1a14; --accent-soft: #1f3229; --danger: #f08a76;
+      --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Noto Sans Bengali", "Hind Siliguri", "Nirmala UI", "Vrinda", system-ui, sans-serif;
+    line-height: 1.5;
+  }
+  main { max-width: 1040px; margin: 0 auto; padding: 32px 20px 48px; }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+  h1 { font-size: 26px; margin: 0; letter-spacing: -.01em; }
+  h1 span { color: var(--muted); font-weight: 400; font-size: 17px; margin-left: 10px; }
+  .status { font-size: 13px; color: var(--muted); font-family: system-ui, sans-serif; }
+  .status b { color: var(--accent); font-weight: 600; }
+
+  .panes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 760px) { .panes { grid-template-columns: 1fr; } }
+  .pane { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); display: flex; flex-direction: column; min-height: 300px; }
+  .pane-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); min-height: 52px; }
+  .pane-head label, .pane-head .title { font-weight: 600; font-size: 15px; }
+  .pane-head small { color: var(--muted); font-weight: 400; font-family: system-ui, sans-serif; font-size: 12px; margin-left: 6px; }
+  textarea, .output {
+    flex: 1; width: 100%; border: 0; background: transparent; color: inherit; font: inherit;
+    font-size: 20px; line-height: 1.65; padding: 16px; resize: none; outline: none; min-height: 210px;
+  }
+  .output { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .output.empty { color: var(--muted); }
+  .output.error { color: var(--danger); font-size: 15px; font-family: system-ui, sans-serif; }
+  .pane-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-top: 1px solid var(--line); font-family: system-ui, sans-serif; font-size: 13px; color: var(--muted); min-height: 56px; }
+  .over { color: var(--danger); }
+
+  button, select { font: inherit; font-family: system-ui, "Nirmala UI", sans-serif; font-size: 14px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); padding: 7px 12px; cursor: pointer; }
+  button:hover:not(:disabled), select:hover { border-color: var(--accent); }
+  button:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button:disabled { opacity: .5; cursor: default; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; padding: 8px 18px; }
+  button.primary kbd { font: inherit; font-weight: 400; opacity: .75; margin-left: 8px; font-size: 12px; }
+  button.ghost { border-color: transparent; color: var(--muted); padding: 6px 8px; }
+
+  .examples { margin-top: 22px; }
+  .examples h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 10px; font-family: system-ui, sans-serif; text-transform: uppercase; letter-spacing: .06em; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { background: var(--accent-soft); border-color: transparent; font-family: inherit; font-size: 15px; border-radius: 999px; padding: 6px 14px; }
+  .note { margin-top: 26px; font-size: 13px; color: var(--muted); font-family: system-ui, sans-serif; max-width: 70ch; }
+  footer { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); font-family: system-ui, sans-serif; max-width: 80ch; }
+  footer a { color: inherit; }
+  .loader { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: 16px 18px; margin-bottom: 16px; font-family: system-ui, sans-serif; font-size: 14px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .loader[hidden] { display: none; }
+  .loader p { margin: 0; flex: 1 1 280px; }
+  .loader small { color: var(--muted); display: block; margin-top: 2px; }
+  .loader progress { flex: 1 1 220px; height: 10px; accent-color: var(--accent); }
+  .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; vertical-align: -2px; margin-right: 8px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2s; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>ancholik <span>শুদ্ধ → আঞ্চলিক</span></h1>
+    <div class="status" id="status"></div>
+  </header>
+
+  <div class="loader" id="loader" hidden>
+    <p><span id="loader-text"></span><small id="loader-sub"></small></p>
+    <progress id="bar" max="1" value="0" hidden></progress>
+    <button class="primary" id="load" type="button" hidden>Download the translator</button>
+  </div>
+
+  <div class="panes">
+    <section class="pane">
+      <div class="pane-head">
+        <label for="input">শুদ্ধ বাংলা <small>Standard Bangla</small></label>
+        <button class="ghost" id="clear" type="button" title="Clear the text">Clear</button>
+      </div>
+      <textarea id="input" lang="bn" spellcheck="false" autofocus placeholder="এখানে শুদ্ধ বাংলায় লিখুন…"></textarea>
+      <div class="pane-foot">
+        <span id="count">0 / 2000</span>
+        <button class="primary" id="go" type="button">Translate<kbd>Ctrl+Enter</kbd></button>
+      </div>
+    </section>
+
+    <section class="pane">
+      <div class="pane-head">
+        <span class="title">আঞ্চলিক <small>Dialect</small></span>
+        <select id="dialect" aria-label="Dialect"></select>
+      </div>
+      <div class="output empty" id="output" lang="bn" aria-live="polite">অনুবাদ এখানে দেখা যাবে।</div>
+      <div class="pane-foot">
+        <span id="timing"></span>
+        <button id="copy" type="button" disabled>Copy</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="examples">
+    <h2>Try an example</h2>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <p class="note" id="note"></p>
+
+  <footer>
+    Fine-tuned from <a href="https://huggingface.co/csebuetnlp/banglat5" target="_blank" rel="noopener">BanglaT5</a> (BUET CSE NLP Group)
+    on the <a href="https://data.mendeley.com/datasets/5h5vkhm9n5/2" target="_blank" rel="noopener">BhashaRup</a>,
+    <a href="https://data.mendeley.com/datasets/v9cf66fk2t/4" target="_blank" rel="noopener">Dwadash</a> and
+    <a href="https://data.mendeley.com/datasets/92r62h4k5k/4" target="_blank" rel="noopener">BanglaRegionalTextCorpus</a> datasets.
+    Model licence: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, non-commercial use only.
+  </footer>
+</main>
+
+<script type="module">
+const $ = id => document.getElementById(id);
+const input = $("input"), output = $("output"), go = $("go"), copy = $("copy"), dialect = $("dialect");
+const MODEL = "mrimranbd/banglat5-ancholik", MODEL_MB = 265;
+const DIALECTS = {"rangpur": "রংপুর", "barishal": "বরিশাল", "chittagong": "চট্টগ্রাম", "jashore": "যশোর", "khulna": "খুলনা", "kishoreganj": "কিশোরগঞ্জ", "mymensingh": "ময়মনসিংহ", "narail": "নড়াইল", "narsingdi": "নরসিংদী", "noakhali": "নোয়াখালী", "pabna": "পাবনা", "rajshahi": "রাজশাহী", "sylhet": "সিলেট", "tangail": "টাঙ্গাইল"}, TARGET = "rangpur", MAX_CHARS = 2000;
+const EXAMPLES = ["আমি ভাত খাব", "তুমি কোথায় যাচ্ছ?", "আমার বাবা বাজারে গিয়েছেন", "আজকে আমার মন ভালো নেই", "তোমার নাম কী?", "আগামীকাল আমাদের স্কুল বন্ধ থাকবে"];
+const END = "।?!";
+let ready = false, busy = false, lastResult = "", job = 0, current = null, pending = false;
+
+const worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
+
+function showOutput(text, kind) {           // kind: "", "empty" or "error"
+  output.textContent = text;
+  output.className = "output" + (kind ? " " + kind : "");
+  lastResult = kind ? "" : text;
+  copy.disabled = !lastResult || busy;
+}
+
+function refresh() {
+  const n = input.value.length;
+  $("count").textContent = `${n} / ${MAX_CHARS}`;
+  $("count").className = n > MAX_CHARS ? "over" : "";
+  go.disabled = busy || !input.value.trim() || n > MAX_CHARS;
+}
+
+// The model was trained on single sentences, so text is split at sentence-ending
+// punctuation and translated piece by piece, keeping line breaks.
+function translate() {
+  if (go.disabled) return;
+  if (!ready) { pending = true; startLoading(); return; }
+  const lines = input.value.split("\n").map(line => line.trim().split(/(?<=[।?!])\s+/).filter(Boolean));
+  const sentences = lines.flat();
+  current = { id: ++job, lines, sentences, results: [], started: performance.now() };
+  busy = true; refresh();
+  go.innerHTML = '<span class="spinner"></span>Translating';
+  $("timing").textContent = "";
+  worker.postMessage({ type: "translate", job: current.id, sentences, prefix: DIALECTS[dialect.value] });
+}
+
+function render() {
+  let i = 0;
+  const text = current.lines.map(line => line.map(() => current.results[i++] ?? "…").join(" ")).join("\n");
+  showOutput(text, "");
+}
+
+function finish() {
+  busy = false;
+  go.innerHTML = "Translate<kbd>Ctrl+Enter</kbd>";
+  refresh();
+  copy.disabled = !lastResult;
+}
+
+function startLoading() {
+  if (startLoading.started) return;
+  startLoading.started = true;
+  $("load").hidden = true; $("bar").hidden = false; $("loader").hidden = false;
+  $("loader-text").textContent = "Getting the translator ready…";
+  $("loader-sub").textContent = "";
+  worker.postMessage({ type: "load" });
+}
+
+worker.onmessage = ({ data }) => {
+  if (data.type === "progress") {
+    $("bar").value = data.loaded / data.total;
+    $("loader-sub").textContent = `${(data.loaded / 2 ** 20).toFixed(0)} of ${(data.total / 2 ** 20).toFixed(0)} MB`;
+  } else if (data.type === "ready") {
+    ready = true;
+    $("loader").hidden = true;
+    $("status").innerHTML = "Runs <b>in your browser</b>";
+    if (pending) { pending = false; translate(); }
+  } else if (data.type === "error" && !ready) {
+    startLoading.started = false;
+    $("bar").hidden = true; $("load").hidden = false; $("load").textContent = "Try again";
+    $("loader-text").textContent = "The translator could not be loaded.";
+    $("loader-sub").textContent = data.message;
+  } else if (!current || data.job !== current.id) {
+    return;                                  // a reply to an older request
+  } else if (data.type === "sentence") {
+    const src = current.sentences[data.index];
+    // The model tends to drop the closing ।/?/!, so put the original one back.
+    const out = data.text;
+    current.results[data.index] = END.includes(out.slice(-1)) || !END.includes(src.slice(-1)) ? out : out + src.slice(-1);
+    render();
+  } else if (data.type === "done") {
+    $("timing").textContent = `${((performance.now() - current.started) / 1000).toFixed(1)} s`;
+    finish();
+  } else if (data.type === "error") {
+    showOutput(`Translation failed: ${data.message}`, "error");
+    finish();
+  }
+};
+
+function updateNote() {
+  $("note").textContent = dialect.value === TARGET
+    ? "The translator runs on your own device: nothing you type leaves it. The model is a first version: it handles everyday sentences best, and dialect spelling varies, so check important text with a native speaker."
+    : "This dialect was included in training but its quality has not been measured. Treat the output as a rough guess.";
+}
+
+input.addEventListener("input", refresh);
+input.addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); translate(); } });
+go.addEventListener("click", translate);
+$("load").addEventListener("click", startLoading);
+dialect.addEventListener("change", () => { updateNote(); if (input.value.trim() && ready) translate(); });
+$("clear").addEventListener("click", () => { input.value = ""; showOutput("অনুবাদ এখানে দেখা যাবে।", "empty"); $("timing").textContent = ""; refresh(); input.focus(); });
+copy.addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(lastResult); copy.textContent = "Copied"; }
+  catch { copy.textContent = "Copy failed"; }
+  setTimeout(() => copy.textContent = "Copy", 1400);
+});
+
+for (const text of EXAMPLES) {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "chip"; b.lang = "bn"; b.textContent = text;
+  b.addEventListener("click", () => { input.value = text; refresh(); translate(); });
+  $("chips").appendChild(b);
+}
+
+const names = Object.keys(DIALECTS).sort((a, b) => (a !== TARGET) - (b !== TARGET) || a.localeCompare(b));
+for (const name of names) {
+  const o = document.createElement("option");
+  const label = `${DIALECTS[name]} · ${name[0].toUpperCase()}${name.slice(1)}`;
+  o.value = name; o.textContent = name === TARGET ? label : `${label} (untested)`;
+  dialect.appendChild(o);
+}
+updateNote(); refresh();
+
+// Download straight away only if the model is already saved in this browser;
+// otherwise ask first, because the download is large.
+(async () => {
+  let cached = false;
+  try {
+    const cache = await caches.open("transformers-cache");
+    cached = (await cache.keys()).some(r => r.url.includes(MODEL) && r.url.endsWith(".onnx"));
+  } catch {}
+  if (cached) return startLoading();
+  $("loader").hidden = false; $("load").hidden = false;
+  $("loader-text").textContent = `The translator runs inside your browser. It needs a one-time download of about ${MODEL_MB} MB.`;
+  $("loader-sub").textContent = "After that it opens quickly and works on this device without sending your text anywhere.";
+})();
+</script>
+</body>
+</html>

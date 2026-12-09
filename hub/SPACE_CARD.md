@@ -3,13 +3,16 @@ title: Ancholik
 emoji: 🗣️
 colorFrom: green
 colorTo: yellow
-sdk: docker
-app_port: 7860
+sdk: static
 pinned: false
 license: cc-by-nc-sa-4.0
-short_description: Standard Bangla to Rangpuri dialect translator
+short_description: Standard Bangla to Rangpuri dialect, in your browser
 models:
   - __MODEL_REPO__
+custom_headers:
+  cross-origin-embedder-policy: credentialless
+  cross-origin-opener-policy: same-origin
+  cross-origin-resource-policy: cross-origin
 ---
 
 # ancholik · শুদ্ধ → আঞ্চলিক
@@ -20,7 +23,7 @@ Translates শুদ্ধ (standard) Bangla into আঞ্চলিক (regiona
 আমি ভাত খাব  →  মুই ভাত খাইম
 ```
 
-This is a free demo on a shared CPU, so a sentence takes a few seconds. Text you enter is sent to this Space to be translated and is not saved.
+The translator runs inside your browser. The first visit downloads the model (about 265 MB) and saves it; after that the page opens quickly, and the text you type never leaves your device.
 
 - Model: [__MODEL_REPO__](https://huggingface.co/__MODEL_REPO__)
 - First version: it handles everyday sentences best, and dialect spelling varies. Check important text with a native speaker.
