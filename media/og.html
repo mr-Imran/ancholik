@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 630px; }
+  body { background: #0f6b4f; color: #fff; padding: 56px 64px; display: flex; flex-direction: column; justify-content: space-between;
+         font-family: "Noto Sans Bengali", "Nirmala UI", "Vrinda", sans-serif; position: relative; overflow: hidden; }
+  body::before { content: "অ"; position: absolute; right: -40px; bottom: -190px; font-size: 640px; font-weight: 700; color: rgba(255,255,255,.06); line-height: 1; }
+  .top { display: flex; justify-content: space-between; align-items: center; font-family: "Segoe UI", sans-serif; }
+  .brand { font-size: 34px; font-weight: 700; letter-spacing: -.01em; }
+  .tag { font-size: 21px; background: rgba(255,255,255,.14); border-radius: 999px; padding: 8px 20px; }
+  h1 { font-size: 68px; line-height: 1.2; letter-spacing: -.01em; }
+  h1 span { opacity: .75; font-family: "Segoe UI", sans-serif; font-weight: 400; margin: 0 10px; }
+  .pair { margin-top: 26px; display: inline-flex; align-items: center; gap: 24px; background: #fff; color: #1d2420; border-radius: 20px;
+          padding: 18px 30px; font-size: 40px; font-weight: 600; }
+  .pair i { font-style: normal; color: #0f6b4f; font-family: "Segoe UI", sans-serif; font-weight: 700; }
+  .pair b { color: #0f6b4f; }
+  .bottom { font-family: "Segoe UI", sans-serif; font-size: 24px; display: flex; justify-content: space-between; align-items: center; position: relative; }
+  .bottom span:first-child { opacity: .85; }
+  .bottom span:last-child { font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="top"><div class="brand">ancholik</div><div class="tag">Free · Open source</div></div>
+  <div>
+    <h1>শুদ্ধ বাংলা <span>→</span> রংপুরের ভাষা</h1>
+    <div class="pair">আমি ভাত খাব <i>→</i> <b>মুই ভাত খাইম</b></div>
+  </div>
+  <div class="bottom"><span>Standard Bangla to Rangpuri dialect translator · runs in your browser</span><span>mrimranbd/ancholik</span></div>
+</body>
+</html>

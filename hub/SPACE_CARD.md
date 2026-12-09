@@ -6,6 +6,7 @@ colorTo: yellow
 sdk: static
 pinned: false
 license: cc-by-nc-sa-4.0
+thumbnail: https://huggingface.co/spaces/__SPACE_REPO__/resolve/main/og-image.png
 short_description: Standard Bangla to Rangpuri dialect, in your browser
 models:
   - __MODEL_REPO__

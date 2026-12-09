@@ -43,9 +43,12 @@ def main() -> int:
     api.upload_file(path_or_fileobj=fill("SPACE_CARD.md"), path_in_repo="README.md", repo_id=space_repo,
                     repo_type="space", commit_message="Update Space card")
     for name in WEB_FILES:
-        text = (ROOT / "web" / name).read_text(encoding="utf-8").replace("mrimranbd/banglat5-ancholik", model_repo)
+        text = (ROOT / "web" / name).read_text(encoding="utf-8").replace("mrimranbd/banglat5-ancholik", model_repo).replace("mrimranbd/ancholik", space_repo)
         api.upload_file(path_or_fileobj=text.encode("utf-8"), path_in_repo=name, repo_id=space_repo,
                         repo_type="space", commit_message=f"Update {name}")
+
+    api.upload_file(path_or_fileobj=str(ROOT / "media" / "og-image.png"), path_in_repo="og-image.png", repo_id=space_repo,
+                    repo_type="space", commit_message="Update link-preview image")
 
     print(f"Model: https://huggingface.co/{model_repo}")
     print(f"Demo:  https://huggingface.co/spaces/{space_repo}")
