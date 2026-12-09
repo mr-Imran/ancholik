@@ -9,8 +9,14 @@ import sys
 from pathlib import Path
 
 import torch
+
+import winfix  # noqa: F401  (must run before the model touches the GPU)
 from normalizer import normalize  # csebuetnlp/normalizer, required by BanglaT5
 from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
+from transformers.utils import logging as hf_logging
+
+hf_logging.set_verbosity_error()
+hf_logging.disable_progress_bar()
 
 DEFAULT_MODEL = Path(__file__).resolve().parent.parent / "models" / "banglat5-ancholik"
 

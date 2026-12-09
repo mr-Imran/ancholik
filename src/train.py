@@ -16,6 +16,8 @@ from pathlib import Path
 import numpy as np
 import sacrebleu
 import torch
+
+import winfix  # noqa: F401  (must run before the model touches the GPU)
 from normalizer import normalize  # csebuetnlp/normalizer, required by BanglaT5
 from torch.utils.data import Dataset
 from transformers import (

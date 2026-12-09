@@ -39,6 +39,22 @@ python -m venv .venv
 
 This writes `data/processed/{train,val,test}.jsonl`. All 14 dialects are kept and tagged; the split is by source sentence, so no Rangpur test sentence appears in training in any dialect.
 
+## Use it offline
+
+Put the trained model in `models/banglat5-ancholik/`, then:
+
+```
+.venv\Scripts\pip install torch --index-url https://download.pytorch.org/whl/cu128
+.venv\Scripts\pip install -r requirements-train.txt
+.venv\Scripts\python src\translate.py "আমি ভাত খাব"
+```
+
+```
+মুই ভাত খাইম
+```
+
+It also reads one sentence per line from standard input. After the install, nothing is fetched from the network. Tested on Windows 10, Python 3.14, torch 2.11.0+cu128, RTX 5060; it falls back to the CPU when there is no GPU.
+
 ## Training and results
 
 ```
