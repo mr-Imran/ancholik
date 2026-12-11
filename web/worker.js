@@ -8,7 +8,7 @@ env.allowLocalModels = false;
 
 let tok = null, model = null;
 
-async function load() {
+async function load(revision) {
   // Several files download at once; report their combined progress.
   const files = new Map();
   const progress_callback = p => {
@@ -18,8 +18,8 @@ async function load() {
     for (const [l, t] of files.values()) { loaded += l; total += t; }
     self.postMessage({ type: "progress", loaded, total });
   };
-  tok = await AutoTokenizer.from_pretrained(MODEL, { progress_callback });
-  model = await AutoModelForSeq2SeqLM.from_pretrained(MODEL, { dtype: "q8", device: "wasm", progress_callback });
+  tok = await AutoTokenizer.from_pretrained(MODEL, { revision, progress_callback });
+  model = await AutoModelForSeq2SeqLM.from_pretrained(MODEL, { revision, dtype: "q8", device: "wasm", progress_callback });
 }
 
 async function translate(sentence, prefix) {
@@ -31,7 +31,7 @@ async function translate(sentence, prefix) {
 self.onmessage = async ({ data }) => {
   try {
     if (data.type === "load") {
-      await load();
+      await load(data.revision || "main");
       self.postMessage({ type: "ready" });
     } else if (data.type === "translate") {
       for (let i = 0; i < data.sentences.length; i++) {

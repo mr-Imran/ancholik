@@ -38,12 +38,14 @@ def main() -> int:
         api.upload_folder(repo_id=model_repo, folder_path=str(MODEL_DIR), commit_message="Add model")
         api.upload_folder(repo_id=model_repo, folder_path=str(ONNX_DIR), commit_message="Add ONNX files for the browser")
 
-    print(f"Uploading the demo to {space_repo} ...", flush=True)
+    # The page loads the model at this exact commit; see REVISION in web/index.html.
+    revision = api.model_info(model_repo).sha
+    print(f"Uploading the demo to {space_repo} (model commit {revision[:7]}) ...", flush=True)
     api.create_repo(space_repo, repo_type="space", space_sdk="static", exist_ok=True)
     api.upload_file(path_or_fileobj=fill("SPACE_CARD.md"), path_in_repo="README.md", repo_id=space_repo,
                     repo_type="space", commit_message="Update Space card")
     for name in WEB_FILES:
-        text = (ROOT / "web" / name).read_text(encoding="utf-8").replace("mrimranbd/banglat5-ancholik", model_repo).replace("mrimranbd/ancholik", space_repo)
+        text = (ROOT / "web" / name).read_text(encoding="utf-8").replace("mrimranbd/banglat5-ancholik", model_repo).replace("mrimranbd/ancholik", space_repo).replace('const REVISION = "main"', f'const REVISION = "{revision}"')
         api.upload_file(path_or_fileobj=text.encode("utf-8"), path_in_repo=name, repo_id=space_repo,
                         repo_type="space", commit_message=f"Update {name}")
 

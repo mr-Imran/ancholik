@@ -127,7 +127,8 @@
     Fine-tuned from <a href="https://huggingface.co/csebuetnlp/banglat5" target="_blank" rel="noopener">BanglaT5</a> (BUET CSE NLP Group)
     on the <a href="https://data.mendeley.com/datasets/5h5vkhm9n5/2" target="_blank" rel="noopener">BhashaRup</a>,
     <a href="https://data.mendeley.com/datasets/v9cf66fk2t/4" target="_blank" rel="noopener">Dwadash</a> and
-    <a href="https://data.mendeley.com/datasets/92r62h4k5k/4" target="_blank" rel="noopener">BanglaRegionalTextCorpus</a> datasets.
+    <a href="https://data.mendeley.com/datasets/92r62h4k5k/4" target="_blank" rel="noopener">BanglaRegionalTextCorpus</a> datasets
+    and <a href="https://huggingface.co/mrimranbd/banglat5-ancholik#credits-and-licence" target="_blank" rel="noopener">seven more</a>.
     Model licence: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, non-commercial use only.
   </footer>
 </main>
@@ -136,7 +137,9 @@
 const $ = id => document.getElementById(id);
 const input = $("input"), output = $("output"), go = $("go"), copy = $("copy"), dialect = $("dialect");
 const MODEL = "mrimranbd/banglat5-ancholik", MODEL_MB = 265;
-const DIALECTS = {"rangpur": "রংপুর", "barishal": "বরিশাল", "chittagong": "চট্টগ্রাম", "jashore": "যশোর", "khulna": "খুলনা", "kishoreganj": "কিশোরগঞ্জ", "mymensingh": "ময়মনসিংহ", "narail": "নড়াইল", "narsingdi": "নরসিংদী", "noakhali": "নোয়াখালী", "pabna": "পাবনা", "rajshahi": "রাজশাহী", "sylhet": "সিলেট", "tangail": "টাঙ্গাইল"}, TARGET = "rangpur", TESTED = ["rangpur", "noakhali"], MAX_CHARS = 2000;
+// hub/deploy.py replaces "main" with the model commit it uploaded, so a new model is not served from an old browser cache.
+const REVISION = "main";
+const DIALECTS = {"rangpur": "রংপুর", "barishal": "বরিশাল", "chittagong": "চট্টগ্রাম", "jashore": "যশোর", "khulna": "খুলনা", "kishoreganj": "কিশোরগঞ্জ", "mymensingh": "ময়মনসিংহ", "narail": "নড়াইল", "narsingdi": "নরসিংদী", "noakhali": "নোয়াখালী", "pabna": "পাবনা", "rajshahi": "রাজশাহী", "sylhet": "সিলেট", "tangail": "টাঙ্গাইল", "bogura": "বগুড়া", "cumilla": "কুমিল্লা"}, TARGET = "rangpur", TESTED = ["rangpur", "noakhali"], MAX_CHARS = 2000;
 const EXAMPLES = ["আমি ভাত খাব", "তুমি কোথায় যাচ্ছ?", "আমার বাবা বাজারে গিয়েছেন", "আজকে আমার মন ভালো নেই", "তোমার নাম কী?", "আগামীকাল আমাদের স্কুল বন্ধ থাকবে"];
 const END = "।?!";
 let ready = false, busy = false, lastResult = "", job = 0, current = null, pending = false;
@@ -190,7 +193,7 @@ function startLoading() {
   $("load").hidden = true; $("bar").hidden = false; $("loader").hidden = false;
   $("loader-text").textContent = "Getting the translator ready…";
   $("loader-sub").textContent = "";
-  worker.postMessage({ type: "load" });
+  worker.postMessage({ type: "load", revision: REVISION });
 }
 
 worker.onmessage = ({ data }) => {
@@ -226,7 +229,7 @@ worker.onmessage = ({ data }) => {
 
 function updateNote() {
   $("note").textContent = TESTED.includes(dialect.value)
-    ? "The translator runs on your own device: nothing you type leaves it. The model is a first version: it handles everyday sentences best, and dialect spelling varies, so check important text with a native speaker."
+    ? "The translator runs on your own device: nothing you type leaves it. The model is an early version: it handles everyday sentences best, and dialect spelling varies, so check important text with a native speaker."
     : "This dialect was included in training but its quality has not been measured. Treat the output as a rough guess.";
 }
 
@@ -266,7 +269,10 @@ updateNote(); refresh();
   let cached = false;
   try {
     const cache = await caches.open("transformers-cache");
-    cached = (await cache.keys()).some(r => r.url.includes(MODEL) && r.url.endsWith(".onnx"));
+    const keys = await cache.keys(), mine = r => r.url.includes(`${MODEL}/resolve/${REVISION}/`);
+    cached = keys.some(r => mine(r) && r.url.endsWith(".onnx"));
+    // Free the space taken by an earlier version of the model.
+    if (REVISION !== "main") for (const r of keys) if (r.url.includes(`${MODEL}/resolve/`) && !mine(r)) cache.delete(r);
   } catch {}
   if (cached) return startLoading();
   $("loader").hidden = false; $("load").hidden = false;

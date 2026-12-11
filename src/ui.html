@@ -110,7 +110,8 @@
     Fine-tuned from <a href="https://huggingface.co/csebuetnlp/banglat5" target="_blank" rel="noopener">BanglaT5</a> (BUET CSE NLP Group)
     on the <a href="https://data.mendeley.com/datasets/5h5vkhm9n5/2" target="_blank" rel="noopener">BhashaRup</a>,
     <a href="https://data.mendeley.com/datasets/v9cf66fk2t/4" target="_blank" rel="noopener">Dwadash</a> and
-    <a href="https://data.mendeley.com/datasets/92r62h4k5k/4" target="_blank" rel="noopener">BanglaRegionalTextCorpus</a> datasets.
+    <a href="https://data.mendeley.com/datasets/92r62h4k5k/4" target="_blank" rel="noopener">BanglaRegionalTextCorpus</a> datasets
+    and <a href="https://huggingface.co/mrimranbd/banglat5-ancholik#credits-and-licence" target="_blank" rel="noopener">seven more</a>.
     Model licence: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, non-commercial use only.
   </footer>
 </main>
@@ -163,7 +164,7 @@ async function translate() {
 
 function updateNote() {
   $("note").textContent = TESTED.includes(dialect.value)
-    ? (isPublic ? "Free demo on a shared CPU, so it can be slow. Your text is sent to the server to be translated and is not saved. " : "Runs fully on this computer. ") + "The model is a first version: it handles everyday sentences best, and dialect spelling varies, so check important text with a native speaker."
+    ? (isPublic ? "Free demo on a shared CPU, so it can be slow. Your text is sent to the server to be translated and is not saved. " : "Runs fully on this computer. ") + "The model is an early version: it handles everyday sentences best, and dialect spelling varies, so check important text with a native speaker."
     : "This dialect was included in training but its quality has not been measured. Treat the output as a rough guess.";
 }
 

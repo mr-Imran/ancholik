@@ -6,12 +6,12 @@ Measured dialects so far: **Rangpur (রংপুরী)** and **Noakhali (ন�
 
 ```
 আমি ভাত খাব  →  মুই ভাত খাইম     (Rangpur)
-আমি ভাত খাব  →  আই ভাত খাইতাম    (Noakhali)
+আমি ভাত খাব  →  অ্যাঁই ভাত খাইয়ুম  (Noakhali)
 ```
 
 ## Status
 
-A first model is trained. It covers 14 dialects; Rangpur and Noakhali have been evaluated, the other 12 have not. The model file is not in this repo.
+The model is in its second version. It covers 16 dialects; Rangpur and Noakhali have been evaluated, the other 14 have not. The model file is not in this repo.
 
 ## Plan
 
@@ -31,6 +31,16 @@ A first model is trained. It covers 14 dialects; Rangpur and Noakhali have been 
 
 Because Dwadash is non-commercial and share-alike, anything trained on the merged data carries those terms too.
 
+Seven more datasets add training pairs only, mostly for Chittagong and Sylhet (504 of them Rangpur):
+
+- [Kothon](https://data.mendeley.com/datasets/2fv6vf9v2z/4), CC BY 4.0
+- [ONUBAD](https://data.mendeley.com/datasets/6ft99kf89b/2), CC BY 4.0
+- [Bangla Regional Dialect-to-Standard Bangla Parallel Corpus](https://data.mendeley.com/datasets/42gvc83xkg/3), CC BY 4.0
+- [ChatgaiyyaBench](https://huggingface.co/datasets/AsifZaman1912/ChatgaiyyaBench), CC BY 4.0
+- [A Dataset for Translating Local Bangla (Sylheti) Dialects into Standard Bangla](https://data.mendeley.com/datasets/5rmskrvh6g/3), CC BY 4.0
+- [A Balanced Six-Region Dataset for Bangla Dialect Identification](https://data.mendeley.com/datasets/4gx4y95mn3/4), CC BY 4.0
+- [bangladialect-ai](https://github.com/ekraislam/bangladialect-ai), MIT; only its BanglaDialecto rows
+
 ```
 python -m venv .venv
 .venv\Scripts\pip install -r requirements.txt
@@ -38,9 +48,9 @@ python -m venv .venv
 .venv\Scripts\python src\prepare_data.py
 ```
 
-This writes `data/processed/{train,val,test}.jsonl`. All 14 dialects are kept and tagged; the split is by source sentence, so no Rangpur test sentence appears in training in any dialect.
+This writes `data/processed/{train,val,test}.jsonl`. All 16 dialects are kept and tagged; the split is by source sentence, so no Rangpur test sentence appears in training in any dialect.
 
-The published model was trained on the three datasets above (48,599 training pairs). To rebuild exactly that data, run `prepare_data.py --core-only`. Without the flag, seven more public datasets are merged into the training split (91,224 pairs; validation and test stay the same). A model trained on the larger set scored about the same, so it has not been published.
+Validation and test pairs come only from the three datasets in the table; training has 91,224 pairs from all ten. `prepare_data.py --core-only` uses the first three alone (48,599 training pairs, 14 dialects), which is what the first version of the model was trained on.
 
 ## Use it offline
 
@@ -83,30 +93,32 @@ The model is released under CC BY-NC-SA 4.0, because BanglaT5 and Dwadash both a
 
 ```
 pip install -r requirements-train.txt
-python src/train.py          # about 2 h 10 min on a Colab T4
+python src/train.py          # about 3 h 30 min on a Kaggle T4
 python src/evaluate.py       # add --dialect noakhali for another dialect
 python src/translate.py "আমি ভাত খাব"
 ```
 
-BanglaT5 fine-tuned for 8 epochs on all 14 dialects (48,599 pairs), with the dialect named in a prefix on the input. Scores on the held-out test pairs:
+BanglaT5 fine-tuned for 8 epochs on all 16 dialects (91,224 pairs), with the dialect named in a prefix on the input. Scores on the held-out test pairs:
 
 | Dialect | Test pairs | | chrF | BLEU | Exact match |
 |---|---|---|---|---|---|
 | Rangpur | 533 | Copy the input unchanged | 41.3 | 10.2 | 0.8% |
-| | | Model | 54.0 | 22.7 | 5.1% |
+| | | Model | 54.8 | 23.4 | 5.4% |
 | Noakhali | 442 | Copy the input unchanged | 44.9 | 9.5 | 0.7% |
-| | | Model | 61.0 | 26.8 | 4.3% |
+| | | Model | 60.3 | 24.8 | 4.3% |
 
-By dataset, Rangpur chrF is 68.3 on BhashaRup, 43.8 on Dwadash and 37.4 on BanglaRegionalTextCorpus. The last two have looser, noisier reference translations. Noakhali chrF is 62.6 on BhashaRup and 59.5 on Dwadash.
+By dataset, Rangpur chrF is 69.0 on BhashaRup, 43.9 on Dwadash and 39.4 on BanglaRegionalTextCorpus. The last two have looser, noisier reference translations. Noakhali chrF is 59.1 on BhashaRup and 61.5 on Dwadash.
 
-The checkpoint was picked on the Rangpur validation set. The other 12 dialects are in the training data but have not been measured.
+The checkpoint was picked on the Rangpur validation set. The other 14 dialects are in the training data but have not been measured. Bogura and Cumilla have about 580 training pairs each and no test pairs.
+
+The first version, trained on the three core datasets only (48,599 pairs), scored 54.0 / 22.7 / 5.1% on Rangpur and 61.0 / 26.8 / 4.3% on Noakhali, so the extra data changed these two dialects very little.
 
 ## Licence
 
 - **Code:** MIT, see `LICENSE`.
 - **`web/normalizer.js`:** CC BY-NC-SA 4.0, because it is generated from the tables of [csebuetnlp/normalizer](https://github.com/csebuetnlp/normalizer), which carries that licence.
 - **Model:** CC BY-NC-SA 4.0 (non-commercial), because BanglaT5 and the Dwadash dataset both are. It is not in this repo.
-- **Datasets:** each under its own licence, listed in the table above. They are downloaded, not redistributed here.
+- **Datasets:** each under its own licence, listed in the Data section above. They are downloaded, not redistributed here.
 
 ## Layout
 
