@@ -38,7 +38,7 @@ DIALECT_BN = {
     "jashore": "যশোর", "khulna": "খুলনা", "kishoreganj": "কিশোরগঞ্জ",
     "mymensingh": "ময়মনসিংহ", "narail": "নড়াইল", "narsingdi": "নরসিংদী",
     "noakhali": "নোয়াখালী", "pabna": "পাবনা", "rajshahi": "রাজশাহী",
-    "sylhet": "সিলেট", "tangail": "টাঙ্গাইল",
+    "sylhet": "সিলেট", "tangail": "টাঙ্গাইল", "bogura": "বগুড়া", "cumilla": "কুমিল্লা",
 }
 
 

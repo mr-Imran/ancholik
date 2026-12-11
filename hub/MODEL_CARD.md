@@ -10,6 +10,7 @@ tags:
   - bengali
   - dialect
   - rangpuri
+  - noakhali
   - text2text-generation
 metrics:
   - chrf
@@ -18,12 +19,18 @@ metrics:
 
 # banglat5-ancholik
 
-Translates শুদ্ধ (standard) Bangla into আঞ্চলিক (regional) Bangla dialects. It is [BanglaT5](https://huggingface.co/csebuetnlp/banglat5) fine-tuned on sentence pairs, with the dialect named in a prefix on the input. It was tuned and measured for **Rangpur (রংপুরী)**.
+Translates শুদ্ধ (standard) Bangla into আঞ্চলিক (regional) Bangla dialects. It is [BanglaT5](https://huggingface.co/csebuetnlp/banglat5) fine-tuned on sentence pairs, with the dialect named in a prefix on the input. It was tuned for **Rangpur (রংপুরী)** and has been measured on Rangpur and **Noakhali (নোয়াখালী)**.
 
 ```
+রংপুর (Rangpur)
 আমি ভাত খাব                  →  মুই ভাত খাইম
 তুমি কোথায় যাচ্ছ?             →  তুই কোটে যাইস
 আমার বাবা বাজারে গিয়েছেন      →  মোর বাপ বাজারত গেইছে
+
+নোয়াখালী (Noakhali)
+আমি ভাত খাব                  →  আই ভাত খাইতাম
+তুমি কোথায় যাচ্ছ?             →  তুই কই যাইতাছস?
+আমার বাবা বাজারে গিয়েছেন      →  আর বাহ বাজারে গেছে
 ```
 
 Try it in the browser: [__SPACE_REPO__](https://huggingface.co/spaces/__SPACE_REPO__)
@@ -49,28 +56,30 @@ ids = model.generate(**tok(text, return_tensors="pt"), max_length=96, num_beams=
 print(tok.decode(ids[0], skip_special_tokens=True))   # মুই ভাত খাইম
 ```
 
-The input must be one sentence, passed through the csebuetnlp `normalizer`, and start with the dialect's Bangla name and a colon. The prefixes are listed in `ancholik.json`.
+The input must be one sentence, passed through the csebuetnlp `normalizer`, and start with the dialect's Bangla name and a colon. The prefixes are listed in `ancholik.json`; for Noakhali it is `নোয়াখালী: `.
 
 ## Results
 
-Scores on 533 held-out Rangpur test pairs. No test source sentence appears in training in any dialect.
+Scores on held-out test pairs. No test source sentence appears in training in any dialect.
 
-| | chrF | BLEU | Exact match |
-|---|---|---|---|
-| Copy the input unchanged | 41.3 | 10.2 | 0.8% |
-| This model | 54.0 | 22.7 | 5.1% |
+| Dialect | Test pairs | | chrF | BLEU | Exact match |
+|---|---|---|---|---|---|
+| Rangpur | 533 | Copy the input unchanged | 41.3 | 10.2 | 0.8% |
+| | | This model | 54.0 | 22.7 | 5.1% |
+| Noakhali | 442 | Copy the input unchanged | 44.9 | 9.5 | 0.7% |
+| | | This model | 61.0 | 26.8 | 4.3% |
 
-By dataset, chrF is 68.3 on BhashaRup, 43.8 on Dwadash and 37.4 on BanglaRegionalTextCorpus. The last two have looser, noisier reference translations.
+By dataset, Rangpur chrF is 68.3 on BhashaRup, 43.8 on Dwadash and 37.4 on BanglaRegionalTextCorpus. The last two have looser, noisier reference translations. Noakhali chrF is 62.6 on BhashaRup and 59.5 on Dwadash.
 
 ### In the browser
 
-The `onnx/` folder holds an 8-bit version (265 MB) for [transformers.js](https://huggingface.co/docs/transformers.js), which is what the demo runs. With greedy decoding it scores chrF 53.0, BLEU 20.8 on the same test set, against 54.0 and 22.7 for the full model with beam search. Load it with `dtype: "q8"`.
+The `onnx/` folder holds an 8-bit version (265 MB) for [transformers.js](https://huggingface.co/docs/transformers.js), which is what the demo runs. With greedy decoding it scores chrF 53.0, BLEU 20.8 on the Rangpur test set, against 54.0 and 22.7 for the full model with beam search; on Noakhali, 60.0 and 24.9 against 61.0 and 26.8. Load it with `dtype: "q8"`.
 
 ## Limitations
 
-- Only Rangpur was measured. The other 13 dialects (Barishal, Chittagong, Jashore, Khulna, Kishoreganj, Mymensingh, Narail, Narsingdi, Noakhali, Pabna, Rajshahi, Sylhet, Tangail) were in the training data but are untested.
+- Only Rangpur and Noakhali were measured. The other 12 dialects (Barishal, Chittagong, Jashore, Khulna, Kishoreganj, Mymensingh, Narail, Narsingdi, Pabna, Rajshahi, Sylhet, Tangail) were in the training data but are untested.
 - It was trained on short everyday sentences, up to 96 tokens. Split longer text into sentences first.
-- Dialect spelling is not standardised, and the output has not been reviewed by native Rangpuri speakers.
+- Dialect spelling is not standardised, and the output has not been reviewed by native speakers of either dialect.
 
 ## Training
 

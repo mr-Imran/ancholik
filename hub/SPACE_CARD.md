@@ -7,7 +7,7 @@ sdk: static
 pinned: false
 license: cc-by-nc-sa-4.0
 thumbnail: https://huggingface.co/spaces/__SPACE_REPO__/resolve/main/og-image.png
-short_description: Standard Bangla to Rangpuri dialect, in your browser
+short_description: Standard Bangla to Rangpuri and Noakhali, in your browser
 models:
   - __MODEL_REPO__
 custom_headers:
@@ -18,10 +18,11 @@ custom_headers:
 
 # ancholik · শুদ্ধ → আঞ্চলিক
 
-Translates শুদ্ধ (standard) Bangla into আঞ্চলিক (regional) Bangla. The measured dialect is **Rangpur (রংপুরী)**; 13 more dialects are in the menu but their quality has not been measured.
+Translates শুদ্ধ (standard) Bangla into আঞ্চলিক (regional) Bangla. The measured dialects are **Rangpur (রংপুরী)** and **Noakhali (নোয়াখালী)**; 12 more dialects are in the menu but their quality has not been measured.
 
 ```
-আমি ভাত খাব  →  মুই ভাত খাইম
+আমি ভাত খাব  →  মুই ভাত খাইম     (Rangpur)
+আমি ভাত খাব  →  আই ভাত খাইতাম    (Noakhali)
 ```
 
 The translator runs inside your browser. The first visit downloads the model (about 265 MB) and saves it; after that the page opens quickly, and the text you type never leaves your device.

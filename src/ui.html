@@ -119,6 +119,7 @@
 const $ = id => document.getElementById(id);
 const input = $("input"), output = $("output"), go = $("go"), copy = $("copy"), dialect = $("dialect");
 const EXAMPLES = ["আমি ভাত খাব", "তুমি কোথায় যাচ্ছ?", "আমার বাবা বাজারে গিয়েছেন", "আজকে আমার মন ভালো নেই", "তোমার নাম কী?", "আগামীকাল আমাদের স্কুল বন্ধ থাকবে"];
+const TESTED = ["rangpur", "noakhali"];   // dialects with measured test scores
 let maxChars = 5000, target = "rangpur", busy = false, lastResult = "", isPublic = false;
 
 function showOutput(text, kind) {           // kind: "", "empty" or "error"
@@ -161,7 +162,7 @@ async function translate() {
 }
 
 function updateNote() {
-  $("note").textContent = dialect.value === target
+  $("note").textContent = TESTED.includes(dialect.value)
     ? (isPublic ? "Free demo on a shared CPU, so it can be slow. Your text is sent to the server to be translated and is not saved. " : "Runs fully on this computer. ") + "The model is a first version: it handles everyday sentences best, and dialect spelling varies, so check important text with a native speaker."
     : "This dialect was included in training but its quality has not been measured. Treat the output as a rough guess.";
 }
@@ -188,11 +189,12 @@ for (const text of EXAMPLES) {
   try {
     const info = await (await fetch("/api/info")).json();
     maxChars = info.max_chars; target = info.target; isPublic = !!info.public;
-    const names = Object.keys(info.dialects).sort((a, b) => (a !== target) - (b !== target) || a.localeCompare(b));
+    const rank = name => name === target ? 0 : TESTED.includes(name) ? 1 : 2;
+    const names = Object.keys(info.dialects).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
     for (const name of names) {
       const o = document.createElement("option");
       const label = `${info.dialects[name]} · ${name[0].toUpperCase()}${name.slice(1)}`;
-      o.value = name; o.textContent = name === target ? label : `${label} (untested)`;
+      o.value = name; o.textContent = TESTED.includes(name) ? label : `${label} (untested)`;
       dialect.appendChild(o);
     }
     $("status").innerHTML = `${isPublic ? "Free demo" : "Offline"} · running on <b>${info.device === "cuda" ? "GPU" : "CPU"}</b>`;

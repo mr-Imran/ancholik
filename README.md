@@ -2,15 +2,16 @@
 
 Offline translator from শুদ্ধ (standard) Bangla to আঞ্চলিক (regional) Bangla dialects.
 
-First target dialect: **Rangpur (রংপুরী)**.
+Measured dialects so far: **Rangpur (রংপুরী)** and **Noakhali (নোয়াখালী)**.
 
 ```
-আমি ভাত খাব  →  মুই ভাত খাইম
+আমি ভাত খাব  →  মুই ভাত খাইম     (Rangpur)
+আমি ভাত খাব  →  আই ভাত খাইতাম    (Noakhali)
 ```
 
 ## Status
 
-A first Rangpur model is trained and evaluated. The model file is not in this repo.
+A first model is trained. It covers 14 dialects; Rangpur and Noakhali have been evaluated, the other 12 have not. The model file is not in this repo.
 
 ## Plan
 
@@ -39,6 +40,8 @@ python -m venv .venv
 
 This writes `data/processed/{train,val,test}.jsonl`. All 14 dialects are kept and tagged; the split is by source sentence, so no Rangpur test sentence appears in training in any dialect.
 
+The published model was trained on the three datasets above (48,599 training pairs). To rebuild exactly that data, run `prepare_data.py --core-only`. Without the flag, seven more public datasets are merged into the training split (91,224 pairs; validation and test stay the same). A model trained on the larger set scored about the same, so it has not been published.
+
 ## Use it offline
 
 Put the trained model in `models/banglat5-ancholik/`, then:
@@ -63,7 +66,7 @@ Double-click `run.bat`, or run `.venv\Scripts\python src\app.py`. It loads the m
 
 Live at https://huggingface.co/spaces/mrimranbd/ancholik, with the model at https://huggingface.co/mrimranbd/banglat5-ancholik.
 
-The demo is a static page (`web/`) that runs an 8-bit ONNX copy of the model in the visitor's browser with transformers.js, so it needs no server. The first visit downloads about 265 MB; after that the browser keeps it. On the test set this version scores chrF 53.0 and BLEU 20.8, against 54.0 and 22.7 for the full model.
+The demo is a static page (`web/`) that runs an 8-bit ONNX copy of the model in the visitor's browser with transformers.js, so it needs no server. The first visit downloads about 265 MB; after that the browser keeps it. On the Rangpur test set this version scores chrF 53.0 and BLEU 20.8, against 54.0 and 22.7 for the full model; on Noakhali, 60.0 and 24.9 against 61.0 and 26.8.
 
 ```
 python hub/export_onnx.py          # see the notes at the top of the file
@@ -81,18 +84,22 @@ The model is released under CC BY-NC-SA 4.0, because BanglaT5 and Dwadash both a
 ```
 pip install -r requirements-train.txt
 python src/train.py          # about 2 h 10 min on a Colab T4
-python src/evaluate.py
+python src/evaluate.py       # add --dialect noakhali for another dialect
 python src/translate.py "আমি ভাত খাব"
 ```
 
-BanglaT5 fine-tuned for 8 epochs on all 14 dialects (48,599 pairs), with the dialect named in a prefix on the input. Scores on the 533 held-out Rangpur test pairs:
+BanglaT5 fine-tuned for 8 epochs on all 14 dialects (48,599 pairs), with the dialect named in a prefix on the input. Scores on the held-out test pairs:
 
-| | chrF | BLEU | Exact match |
-|---|---|---|---|
-| Copy the input unchanged | 41.3 | 10.2 | 0.8% |
-| Model | 54.0 | 22.7 | 5.1% |
+| Dialect | Test pairs | | chrF | BLEU | Exact match |
+|---|---|---|---|---|---|
+| Rangpur | 533 | Copy the input unchanged | 41.3 | 10.2 | 0.8% |
+| | | Model | 54.0 | 22.7 | 5.1% |
+| Noakhali | 442 | Copy the input unchanged | 44.9 | 9.5 | 0.7% |
+| | | Model | 61.0 | 26.8 | 4.3% |
 
-By dataset, model chrF is 68.3 on BhashaRup, 43.8 on Dwadash and 37.4 on BanglaRegionalTextCorpus. The last two have looser, noisier reference translations.
+By dataset, Rangpur chrF is 68.3 on BhashaRup, 43.8 on Dwadash and 37.4 on BanglaRegionalTextCorpus. The last two have looser, noisier reference translations. Noakhali chrF is 62.6 on BhashaRup and 59.5 on Dwadash.
+
+The checkpoint was picked on the Rangpur validation set. The other 12 dialects are in the training data but have not been measured.
 
 ## Licence
 
